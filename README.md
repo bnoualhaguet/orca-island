@@ -15,6 +15,13 @@ L'application est signée ad hoc pour usage local. Aucun changement n'est apport
 
 La navigation passe par le CLI officiel : elle n'est confirmée que si Orca accuse réception du retour vers la pane et si macOS permet d'activer Orca. Les Chat natifs et les panes endormies ne sont pas encore navigables ; l'application indique l'échec sans acquitter l'alerte.
 
+## Installer sur ce Mac
+```sh
+scripts/install.sh            # production : branche main
+scripts/install.sh ma-branche # tester une branche (locale ou origin)
+```
+Le script compile dans un worktree jetable, copie l'app dans `~/Applications` et la relance. Relancer sans argument revient à la production.
+
 ## Documentation
 - [Architecture](ARCHITECTURE.md)
 - [Faisabilité et preuves](docs/ORCA-INTEGRATION.md)
