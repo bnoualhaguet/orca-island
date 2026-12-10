@@ -36,7 +36,7 @@ import OrcaCore
         let floating = IslandGeometry(screen: external, visible: visible, notch: nil, expanded: false)
         checkEqual(floating.frame.midX, 1720)
         checkEqual(floating.frame.maxY, external.maxY)
-        checkEqual(floating.frame.height, 25)
+        checkEqual(floating.frame.height, 32)
         let expanded = IslandGeometry(screen: external, visible: visible, notch: nil, expanded: true)
         checkEqual(expanded.frame.maxY, external.maxY)
         let laptop = CGRect(x: -1470, y: -739, width: 1470, height: 956)
@@ -44,7 +44,7 @@ import OrcaCore
         let attached = IslandGeometry(screen: laptop, visible: laptop, notch: notch, expanded: false)
         checkEqual(attached.frame.midX, notch.midX)
         checkEqual(attached.frame.maxY, laptop.maxY)
-        checkEqual(attached.frame.width, 295)
+        checkEqual(attached.frame.width, 351)
     }
     func testNavigation() throws {
         let agent = Agent(session: "session", pane: "tab:leaf", workspaceID: "workspace", title: "A", project: "P", workspace: "W", state: .working, since: Date())

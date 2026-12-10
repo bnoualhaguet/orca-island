@@ -9,9 +9,9 @@ public struct IslandGeometry {
     public let wing: CGFloat
 
     public init(screen: CGRect, visible: CGRect, notch: CGRect?, expanded: Bool, chips: Int = 1) {
-        wing = max(58, CGFloat(chips) * 40 + 4)
+        wing = max(86, CGFloat(chips) * 60 + 4)
         centerWidth = notch?.width ?? 32
-        headerHeight = notch?.height ?? max(24, screen.maxY - visible.maxY)
+        headerHeight = notch?.height ?? max(32, screen.maxY - visible.maxY)
         let center = notch?.midX ?? screen.midX
         let top = screen.maxY
         let width = expanded ? max(440, centerWidth + 2 * wing) : centerWidth + 2 * wing

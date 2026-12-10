@@ -101,23 +101,23 @@ private struct IslandView: View {
     func inboxChip(_ feed: Feed, symbol: String) -> some View {
         let count = store.items(feed).count
         return HStack(spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(count > 0 ? AgentState.attention.color : .gray)
-            Text("\(count)").font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(.white)
-        }.frame(width: 40).accessibilityLabel("\(count) \(feed.rawValue)")
+            Image(systemName: symbol).font(.system(size: 13)).foregroundStyle(count > 0 ? AgentState.attention.color : .gray)
+            Text("\(count)").font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(.white)
+        }.frame(width: 60).accessibilityLabel("\(count) \(feed.rawValue)")
     }
     func indicators(_ states: [AgentState], symbol: String? = nil) -> some View {
         let matching = store.agents.filter { states.contains($0.state) }
         let priority: [AgentState] = [.needsApproval, .needsInput, .attention, .error, .completed, .working, .idle, .unknown]
         let color = priority.first(where: { state in matching.contains(where: { $0.state == state }) })?.color ?? .gray
         return HStack(spacing: 4) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(color) }
-            else { Circle().fill(color).frame(width: 7, height: 7) }
-            Text("\(matching.count)").font(.system(size: 11, weight: .medium, design: .monospaced))
+            if let symbol { Image(systemName: symbol).font(.system(size: 13)).foregroundStyle(color) }
+            else { Circle().fill(color).frame(width: 10, height: 10) }
+            Text("\(matching.count)").font(.system(size: 15, weight: .semibold, design: .monospaced))
                 .foregroundStyle(.white)
             if matching.contains(where: { store.unread[$0.id] != nil }) {
-                Circle().fill(.white).frame(width: 3, height: 3)
+                Circle().fill(.white).frame(width: 5, height: 5)
             }
-        }.frame(width: symbol == nil ? nil : 40)
+        }.frame(width: symbol == nil ? nil : 60)
         .accessibilityLabel("\(matching.count) agents")
     }
 }
