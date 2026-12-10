@@ -9,6 +9,7 @@ import OrcaCore
     private var cancellable: AnyCancellable?
     private var observers: [NSObjectProtocol] = []
     private var expanded = false
+    private var clickMonitor: Any?
 
     init(store: Store) {
         self.store = store
@@ -27,6 +28,14 @@ import OrcaCore
         observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.layout() }
         })
+        // The panel never takes focus, so a click anywhere else only reaches us as a global event: fold the island.
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.expanded else { return }
+                self.expanded = false
+                self.layout()
+            }
+        }
         layout()
     }
 
