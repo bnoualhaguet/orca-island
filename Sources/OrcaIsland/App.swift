@@ -119,6 +119,7 @@ struct AgentList: View {
                     }
                 }.frame(maxHeight: 400)
             }
+            ForEach(Feed.allCases.filter { $0.inboxKind != nil }, id: \.self) { InboxSection(store: store, feed: $0) }
             Divider()
             HStack {
                 Button("Actualiser") { Task { await store.refresh() } }.buttonStyle(.plain)
@@ -126,6 +127,32 @@ struct AgentList: View {
                 Button("Quitter") { NSApp.terminate(nil) }.buttonStyle(.plain)
             }.font(.caption).foregroundStyle(.secondary)
         }.padding(20).frame(width: 440).preferredColorScheme(.dark)
+    }
+}
+
+/// Entries of one inbox feed (Slack drafts, PR reviews): a click opens it, the cross marks it handled.
+struct InboxSection: View {
+    @ObservedObject var store: Store
+    let feed: Feed
+    var body: some View {
+        let items = store.items(feed)
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(feed.rawValue.uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(AgentState.attention.color)
+                ForEach(items) { item in
+                    HStack(spacing: 10) {
+                        Button { store.open(item) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.message).font(.subheadline.weight(.medium)).lineLimit(2)
+                                Text(item.at).font(.caption2).foregroundStyle(.secondary)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }.buttonStyle(.plain)
+                        Button { store.dismiss(item) } label: { Image(systemName: "xmark") }
+                            .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Marquer comme traité")
+                    }.padding(8).background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
+                }
+            }
+        }
     }
 }
 

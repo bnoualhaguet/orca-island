@@ -5,6 +5,8 @@ import OrcaCore
 final class World {
     var agentRows: [[String: Any]] = []
     var agents: [Agent] = []
+    var inboxEntries: [[String: Any]] = []
+    let inboxFile = FileManager.default.temporaryDirectory.appendingPathComponent("orca-island-\(UUID().uuidString).json")
 }
 
 /// Steps build the JSON `orca worktree ps` would return, then decode it through the real `Inventory`.

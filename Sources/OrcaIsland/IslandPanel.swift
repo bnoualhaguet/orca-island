@@ -91,10 +91,18 @@ private struct IslandView: View {
         .preferredColorScheme(.dark)
     }
     /// One chip per category: what needs me there, so agents, Slack and GitHub stay apart in the bar.
-    func chip(_ feed: Feed) -> some View {
+    @ViewBuilder func chip(_ feed: Feed) -> some View {
         switch feed {
         case .agents: indicators([.needsInput, .needsApproval, .attention, .error], symbol: "bubble.left.fill")
+        case .slack: inboxChip(.slack, symbol: "number")
         }
+    }
+    func inboxChip(_ feed: Feed, symbol: String) -> some View {
+        let count = store.items(feed).count
+        return HStack(spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(count > 0 ? AgentState.attention.color : .gray)
+            Text("\(count)").font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(.white)
+        }.frame(width: 40).accessibilityLabel("\(count) \(feed.rawValue)")
     }
     func indicators(_ states: [AgentState], symbol: String? = nil) -> some View {
         let matching = store.agents.filter { states.contains($0.state) }

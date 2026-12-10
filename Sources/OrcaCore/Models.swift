@@ -21,6 +21,10 @@ public enum AgentState: String, CaseIterable, Sendable {
 /// What the island tracks. The compact bar shows one chip per category, so each kind of work stays distinguishable.
 public enum Feed: String, CaseIterable, Sendable {
     case agents
+    case slack
+
+    /// The `kind` of the inbox entries this feed shows; agents come from Orca itself.
+    public var inboxKind: String? { self == .slack ? "slack" : nil }
 }
 
 /// A finished turn only waits on a person when its last words ask a question: a plain report needs nothing.

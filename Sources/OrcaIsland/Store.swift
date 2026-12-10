@@ -6,6 +6,7 @@ import OrcaCore
 @MainActor final class Store: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = Store()
     @Published var agents: [Agent] = []
+    @Published var inbox: [InboxItem] = []
     @Published var unread: [String: String] = [:]
     @Published var connection = "Connexion…"
     @Published var error: String?
@@ -37,6 +38,17 @@ import OrcaCore
     var pending: Int { unread.count }
     var working: Int { agents.filter { $0.state == .working }.count }
 
+    func items(_ feed: Feed) -> [InboxItem] { inbox.filter { $0.kind == feed.inboxKind } }
+
+    func open(_ item: InboxItem) {
+        if let link = item.link, let url = URL(string: link) { NSWorkspace.shared.open(url) }
+    }
+
+    func dismiss(_ item: InboxItem) {
+        try? Inbox.dismiss(item.id)
+        inbox = Inbox.read()
+    }
+
     func start() {
         guard loop == nil else { return }
         UNUserNotificationCenter.current().delegate = self
@@ -44,6 +56,7 @@ import OrcaCore
         lastEvents = UserDefaults.standard.dictionary(forKey: "lastEvents") as? [String: String] ?? [:]
         loop = Task {
             while !Task.isCancelled {
+                inbox = Inbox.read()
                 await refresh()
                 try? await Task.sleep(for: .seconds(connection == "Orca connecté" ? 5 : 15))
             }
