@@ -22,9 +22,16 @@ public enum AgentState: String, CaseIterable, Sendable {
 public enum Feed: String, CaseIterable, Sendable {
     case agents
     case slack
+    case github
 
     /// The `kind` of the inbox entries this feed shows; agents come from Orca itself.
-    public var inboxKind: String? { self == .slack ? "slack" : nil }
+    public var inboxKind: String? {
+        switch self {
+        case .agents: nil
+        case .slack: "slack"
+        case .github: "review"
+        }
+    }
 }
 
 /// A finished turn only waits on a person when its last words ask a question: a plain report needs nothing.

@@ -95,6 +95,7 @@ private struct IslandView: View {
         switch feed {
         case .agents: indicators([.needsInput, .needsApproval, .attention, .error], symbol: "bubble.left.fill")
         case .slack: inboxChip(.slack, symbol: "number")
+        case .github: inboxChip(.github, symbol: "arrow.triangle.pull")
         }
     }
     func inboxChip(_ feed: Feed, symbol: String) -> some View {

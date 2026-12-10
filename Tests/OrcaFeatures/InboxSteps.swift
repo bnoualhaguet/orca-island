@@ -3,10 +3,22 @@ import OrcaCore
 
 /// Inbox steps write the real `pending-validations.json` shape to a temp file and go through `Inbox`, as the app does.
 func registerInboxSteps(_ s: Steps) {
-    s.on(#"the inbox holds a (\w+) entry "(.*)""#) { w, g in
+    s.on(#"the inbox holds a (\w+) entry "([^"]*)""#) { w, g in
         // channel_id is a field the island does not model: dismissing must not lose it.
         w.inboxEntries.append(["kind": g[0], "title": g[0], "message": g[1], "at": "2026-12-10 09:\(10 + w.inboxEntries.count)", "link": "https://example.test/\(w.inboxEntries.count)", "channel_id": "C1"])
         try JSONSerialization.data(withJSONObject: w.inboxEntries).write(to: w.inboxFile)
+    }
+    // The automations store a PR URL (or a worktree path) in `worktree`, with no `link`.
+    s.on(#"the inbox holds a (\w+) entry "(.*)" targeting "(.*)""#) { w, g in
+        w.inboxEntries.append(["kind": g[0], "title": "org/repo#1", "message": g[1], "at": "2026-12-10 09:\(10 + w.inboxEntries.count)", "worktree": g[2]])
+        try JSONSerialization.data(withJSONObject: w.inboxEntries).write(to: w.inboxFile)
+    }
+    s.on(#"opening "(.*)" goes to (a page|a worktree)"#) { w, g in
+        let target = Inbox.read(w.inboxFile).first { $0.message == g[0] }?.target
+        switch (target, g[1]) {
+        case (.url?, "a page"), (.worktree?, "a worktree"): break
+        default: throw Failure("unexpected target \(String(describing: target))")
+        }
     }
     s.on(#"the inbox is missing"#) { w, _ in try? FileManager.default.removeItem(at: w.inboxFile) }
     s.on(#"the island lists (\d+) (\w+) items?"#) { w, g in

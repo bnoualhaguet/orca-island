@@ -143,6 +143,7 @@ struct InboxSection: View {
                     HStack(spacing: 10) {
                         Button { store.open(item) } label: {
                             VStack(alignment: .leading, spacing: 4) {
+                                if feed != .slack { Text(item.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary) }
                                 Text(item.message).font(.subheadline.weight(.medium)).lineLimit(2)
                                 Text(item.at).font(.caption2).foregroundStyle(.secondary)
                             }.frame(maxWidth: .infinity, alignment: .leading)

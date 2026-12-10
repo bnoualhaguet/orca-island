@@ -39,3 +39,6 @@ enum CLI {
         }.value
     }
 }
+
+/// For commands whose output we do not read.
+struct Ignored: Decodable, Sendable {}

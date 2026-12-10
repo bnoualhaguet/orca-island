@@ -41,7 +41,15 @@ import OrcaCore
     func items(_ feed: Feed) -> [InboxItem] { inbox.filter { $0.kind == feed.inboxKind } }
 
     func open(_ item: InboxItem) {
-        if let link = item.link, let url = URL(string: link) { NSWorkspace.shared.open(url) }
+        switch item.target {
+        case .url(let url): NSWorkspace.shared.open(url)
+        case .worktree(let path):
+            Task {
+                _ = try? await CLI.call(["worktree", "activate", "--worktree", "path:" + path], as: Ignored.self)
+                if let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.stablyai.orca").first { app.unhide(); app.activate() }
+            }
+        case nil: break
+        }
     }
 
     func dismiss(_ item: InboxItem) {

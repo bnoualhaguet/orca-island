@@ -7,6 +7,20 @@ public struct InboxItem: Decodable, Equatable, Identifiable, Sendable {
     public var id: String { Inbox.id(kind: kind, at: at, title: title, message: message) }
 }
 
+/// Where a click on an inbox entry goes: a web page (Slack thread, PR) or the Orca worktree of the agent that asked.
+public enum Target: Equatable, Sendable {
+    case url(URL)
+    case worktree(String)
+}
+
+extension InboxItem {
+    public var target: Target? {
+        let raw = link ?? worktree ?? ""
+        if raw.hasPrefix("https://"), let url = URL(string: raw) { return .url(url) }
+        return raw.isEmpty ? nil : .worktree(raw)
+    }
+}
+
 public enum Inbox {
     public static var defaultURL: URL {
         let home = ProcessInfo.processInfo.environment["ORCA_AUTOMATIONS_HOME"].map { NSString(string: $0).expandingTildeInPath }
