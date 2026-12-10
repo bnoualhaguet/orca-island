@@ -19,3 +19,16 @@ public struct IslandGeometry {
         frame = CGRect(x: center - width / 2, y: top - height, width: width, height: height)
     }
 }
+
+public struct ScreenInfo: Equatable, Sendable {
+    public let name: String
+    public let hasNotch: Bool
+    public init(name: String, hasNotch: Bool) { self.name = name; self.hasNotch = hasNotch }
+}
+
+public enum ScreenChoice {
+    /// The screen the island sits on: the one chosen by name, else (automatic, or the chosen screen is unplugged) the one with a notch, else the first.
+    public static func index(of screens: [ScreenInfo], chosen: String) -> Int? {
+        screens.firstIndex { !chosen.isEmpty && $0.name == chosen } ?? screens.firstIndex(where: \.hasNotch) ?? (screens.isEmpty ? nil : 0)
+    }
+}

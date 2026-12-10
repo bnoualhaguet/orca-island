@@ -27,12 +27,6 @@ extension AgentState {
 struct AgentList: View {
     @ObservedObject var store: Store
     var showNotchToggle = false
-    private var screenPicker: some View {
-        Picker("Écran", selection: $store.onPrimaryScreen) {
-            Text("MacBook (encoche)").tag(false)
-            Text("Écran principal").tag(true)
-        }
-    }
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -46,7 +40,7 @@ struct AgentList: View {
             if showNotchToggle {
                 Toggle("Afficher Orca Island sur l’écran", isOn: $store.notch)
                     .toggleStyle(.switch)
-                screenPicker
+                ScreenPicker(store: store)
             }
             Text(store.connection).font(.caption).foregroundStyle(store.demo ? .orange : .secondary)
             if let error = store.error { Text(error).font(.caption).foregroundStyle(.red) }
@@ -157,6 +151,16 @@ struct InboxSection: View {
     }
 }
 
+struct ScreenPicker: View {
+    @ObservedObject var store: Store
+    var body: some View {
+        Picker("Écran", selection: $store.screenName) {
+            Text("Automatique (encoche)").tag("")
+            ForEach(NSScreen.screens.map(\.localizedName), id: \.self) { Text($0).tag($0) }
+        }
+    }
+}
+
 struct SettingsView: View {
     @ObservedObject var store: Store
     var body: some View {
@@ -164,10 +168,7 @@ struct SettingsView: View {
             Section("Intégration") {
                 Text(store.connection)
                 Toggle("Afficher Orca Island sur l’écran", isOn: $store.notch)
-                Picker("Écran", selection: $store.onPrimaryScreen) {
-                    Text("MacBook (encoche)").tag(false)
-                    Text("Écran principal").tag(true)
-                }
+                ScreenPicker(store: store)
                 Toggle("Mode démonstration (agents fictifs)", isOn: Binding(get: { store.demo }, set: { store.setDemo($0) }))
                 Button("Actualiser") { Task { await store.refresh() } }
             }

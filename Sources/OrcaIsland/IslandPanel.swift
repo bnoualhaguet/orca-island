@@ -21,7 +21,7 @@ import OrcaCore
         panel.isMovable = false
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
-        cancellable = store.$notch.combineLatest(store.$onPrimaryScreen).sink { [weak self] _ in
+        cancellable = store.$notch.combineLatest(store.$screenName).sink { [weak self] _ in
             Task { @MainActor in self?.layout() }
         }
         observers.append(NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
@@ -33,7 +33,7 @@ import OrcaCore
     private func layout() {
         if !store.notch { expanded = false }
         let screens = NSScreen.screens
-        let preferred = store.onPrimaryScreen ? screens.first : screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? screens.first
+        let preferred = ScreenChoice.index(of: screens.map { ScreenInfo(name: $0.localizedName, hasNotch: $0.safeAreaInsets.top > 0) }, chosen: store.screenName).map { screens[$0] }
         guard store.notch, let screen = preferred else {
             panel.orderOut(nil)
             return

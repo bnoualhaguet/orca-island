@@ -5,6 +5,8 @@ import OrcaCore
 final class World {
     var agentRows: [[String: Any]] = []
     var agents: [Agent] = []
+    var screens: [ScreenInfo] = []
+    var chosenScreen = ""
     var inboxEntries: [[String: Any]] = []
     let inboxFile = FileManager.default.temporaryDirectory.appendingPathComponent("orca-island-\(UUID().uuidString).json")
 }

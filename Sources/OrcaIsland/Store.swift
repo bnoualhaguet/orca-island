@@ -20,8 +20,9 @@ import OrcaCore
     @Published var notch = UserDefaults.standard.object(forKey: "notch") as? Bool ?? true {
         didSet { UserDefaults.standard.set(notch, forKey: "notch") }
     }
-    @Published var onPrimaryScreen = UserDefaults.standard.bool(forKey: "onPrimaryScreen") {
-        didSet { UserDefaults.standard.set(onPrimaryScreen, forKey: "onPrimaryScreen") }
+    /// Name of the screen the island sits on; empty = automatic (the one with a notch).
+    @Published var screenName = UserDefaults.standard.string(forKey: "screenName") ?? "" {
+        didSet { UserDefaults.standard.set(screenName, forKey: "screenName") }
     }
     @AppStorage("notifications") var notifications = true
     @AppStorage("notifyCompleted") var notifyCompleted = true
